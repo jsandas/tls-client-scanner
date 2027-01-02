@@ -55,7 +55,7 @@ func certificatesFromDir(dir string) ([]tls.Certificate, error) {
 		}
 
 		path := filepath.Join(dir, entry.Name())
-		contents, err := os.ReadFile(path)
+		contents, err := os.ReadFile(path) // #nosec G304 -- dir is an operator-supplied CLI flag and entry.Name() comes from os.ReadDir
 		if err != nil {
 			return nil, fmt.Errorf("read %s: %w", path, err)
 		}

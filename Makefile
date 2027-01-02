@@ -93,6 +93,9 @@ go-mod-tidy:
 fmt:
 	gofmt -s -w .
 
+security:
+	@gosec ./...
+
 # Run all code quality checks
 quality: fmt-check go-mod-tidy lint
 	@echo "All code quality checks passed!"
