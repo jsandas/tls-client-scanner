@@ -18,7 +18,7 @@ func sampleReport() report.Report {
 			Protocol:         report.Capability{ID: "0x0304", Name: "TLS 1.3", Known: true},
 			CipherSuite:      report.Capability{ID: "0x1301", Name: "TLS_AES_128_GCM_SHA256", Known: true},
 			KeyExchange:      report.Capability{ID: "x25519", Name: "X25519", Known: true},
-			SignatureKeyType: "rsa_pss_rsae_sha256",
+			SignatureKeyType: "RSA 2048",
 		},
 		Protocols: []report.Capability{
 			{ID: "0x0304", Name: "TLS 1.3", Known: true},
@@ -63,9 +63,8 @@ func TestReportTemplateRenders(t *testing.T) {
 		"TLS client capabilities",
 		"example.com",
 		"TLS_AES_128_GCM_SHA256",
-		"rsa_pss_rsae_sha256",
+		"RSA 2048",
 		"X25519MLKEM768",
-		"GREASE",
 		"post-quantum",
 		"experimental",
 		"unknown",
@@ -75,6 +74,16 @@ func TestReportTemplateRenders(t *testing.T) {
 	} {
 		if !strings.Contains(rendered, want) {
 			t.Errorf("rendered report missing %q", want)
+		}
+	}
+
+	for _, unwanted := range []string{
+		"GREASE",
+		"0x0a0a",
+		"TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256_OLD",
+	} {
+		if strings.Contains(rendered, unwanted) {
+			t.Errorf("rendered report unexpectedly contains GREASE entry %q", unwanted)
 		}
 	}
 }
@@ -105,5 +114,32 @@ func TestReportTemplateWithoutNegotiatedOrWarnings(t *testing.T) {
 	}
 	if !strings.Contains(rendered, "None advertised.") {
 		t.Error("expected empty application protocols message")
+	}
+}
+
+func TestReportTemplateGREASEHandling(t *testing.T) {
+	templates, err := loadTemplates()
+	if err != nil {
+		t.Fatalf("load templates: %v", err)
+	}
+
+	scan := sampleReport()
+	scan.CipherSuites = []report.Capability{
+		{ID: "0x7a7a", Name: "unknown_0x7a7a", Known: false, GREASE: true},
+	}
+
+	var out strings.Builder
+	if err := templates.ExecuteTemplate(&out, "report.html", scan); err != nil {
+		t.Fatalf("render report: %v", err)
+	}
+
+	rendered := out.String()
+	for _, unwanted := range []string{"GREASE", "0x7a7a", "unknown_0x7a7a"} {
+		if strings.Contains(rendered, unwanted) {
+			t.Errorf("expected %q to be omitted from rendered HTML", unwanted)
+		}
+	}
+	if !strings.Contains(rendered, "None advertised.") {
+		t.Error("expected empty state when all entries are GREASE")
 	}
 }

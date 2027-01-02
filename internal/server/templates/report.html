@@ -6,290 +6,407 @@
   <title>TLS client capabilities</title>
   <style>
     :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #1f232c;
+      --border: #2a2f3a;
+      --text: #d7dae0;
+      --text-h: #f5f7fa;
+      --muted: #8b93a1;
+      --accent: #4cc38a;
+      --accent-soft: rgba(76, 195, 138, 0.14);
+      --info: #58a6ff;
+      --info-soft: rgba(88, 166, 255, 0.14);
+      --danger: #ff6b6b;
+      --danger-soft: rgba(255, 107, 107, 0.14);
+      --neutral-soft: rgba(139, 147, 161, 0.16);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
       color-scheme: dark;
-      --bg: #0c0d10;
-      --surface: #131418;
-      --surface-2: #191a20;
-      --border: #262830;
-      --border-soft: #1d1f26;
-      --text: #e8e8ec;
-      --muted: #8e9099;
-      --accent: #8ab4ff;
-      --accent-soft: rgba(138, 180, 255, .12);
-      --warn: #e0b15c;
-      --warn-soft: rgba(224, 177, 92, .08);
-      --sans: "Segoe UI", "SF Pro Text", system-ui, -apple-system, sans-serif;
-      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
       font-family: var(--sans);
-      font-size: 15px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    .page {
-      width: min(72rem, 100% - 2.5rem);
-      margin: 0 auto;
-      padding-bottom: 3rem;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code {
-      font-family: var(--mono);
-      font-size: .86em;
-      background: rgba(255, 255, 255, .05);
-      border: 1px solid var(--border-soft);
-      border-radius: 5px;
-      padding: .06em .4em;
-      overflow-wrap: break-word;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
     }
 
-    /* Masthead */
-    .masthead {
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--text-h);
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    h1 { font-size: 28px; }
+    h2 { font-size: 18px; margin-bottom: 12px; }
+    h3 { font-size: 14px; }
+    h4 { font-size: 13px; }
+
+    p { margin: 0; }
+
+    code, .mono { font-family: var(--mono); }
+
+    a {
+      color: var(--info);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      filter: brightness(1.12);
+    }
+
+    .muted { color: var(--muted); }
+
+    .secondary-button {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      color: var(--text-h);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: filter 120ms ease, transform 80ms ease;
+    }
+    .secondary-button:hover {
+      filter: brightness(1.12);
+      text-decoration: none;
+    }
+    .secondary-button:active { transform: translateY(1px); }
+
+    /* App shell */
+    .app {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #12151b 0%, var(--bg) 100%);
+    }
+    .app-header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 24px;
+      width: 100%;
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: .75rem 1.5rem;
-      padding: 2.25rem 0 1.1rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.75rem;
+      gap: 12px 24px;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 600;
-      letter-spacing: -.01em;
-    }
-    .meta {
-      margin: .3rem 0 0;
+    .tagline {
       color: var(--muted);
-      font-size: .85rem;
-    }
-    .json-link {
-      font-size: .85rem;
-      font-family: var(--mono);
-      white-space: nowrap;
+      margin-top: 6px;
+      font-size: 14px;
     }
 
-    /* Sections */
-    section { margin-bottom: 1.75rem; }
+    .app-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .app-footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Result metadata */
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px 24px;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 0 0 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-meta-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+    }
+    .result-meta code { color: var(--text); }
+
+    /* Cards & grid */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.1rem 1.2rem 1.2rem;
+      border-radius: var(--radius);
+      padding: 20px 22px;
     }
-    h2 {
-      margin: 0 0 .9rem;
-      font-size: .72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .09em;
-      color: var(--muted);
-    }
-    .grid {
+    .result-grid {
       display: grid;
-      gap: 1.1rem;
-      grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr));
-      margin-bottom: 1.75rem;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
     }
+    .result-grid .card { padding: 18px 20px; }
 
     /* Negotiated key/value list */
-    dl.kv { margin: 0; }
-    .kv-row {
+    .kv {
       display: grid;
-      grid-template-columns: 12rem 1fr;
-      gap: .3rem 1rem;
-      padding: .5rem 0;
-      border-bottom: 1px solid var(--border-soft);
-    }
-    .kv-row:last-child { border-bottom: 0; padding-bottom: 0; }
-    .kv-row dt { color: var(--muted); font-size: .9rem; }
-    .kv-row dd { margin: 0; }
-
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      font-size: .92rem;
-    }
-    thead th {
-      font-size: .7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .07em;
-      color: var(--muted);
-      text-align: left;
-      padding: 0 .5rem .55rem;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    th, td {
-      padding: .5rem;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--border-soft);
-      white-space: nowrap;
-    }
-    tbody tr:last-child td { border-bottom: 0; }
-    td:first-child { color: var(--text); }
-    td:not(:first-child) { color: var(--muted); }
-
-    /* Badges */
-    .badge-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .3rem;
-    }
-    .badge {
-      font-size: .66rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      padding: .13rem .5rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .badge.accent { border-color: rgba(138, 180, 255, .35); background: var(--accent-soft); color: var(--accent); }
-    .badge.warn { border-color: rgba(224, 177, 92, .35); background: var(--warn-soft); color: var(--warn); }
-
-    /* Application protocols */
-    ul.plain {
+      grid-template-columns: 150px 1fr;
+      gap: 8px 12px;
       margin: 0;
-      padding: 0;
-      list-style: none;
+      font-size: 13px;
+    }
+    .kv dt { color: var(--muted); }
+    .kv dd {
+      margin: 0;
+      color: var(--text);
+      word-break: break-word;
       display: flex;
       flex-wrap: wrap;
-      gap: .4rem;
+      align-items: center;
+      gap: 6px;
     }
-    ul.plain li code { background: var(--surface-2); }
+
+    /* Capability list & tags */
+    .cap-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cap-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .cap-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .cap-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .cap-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .cap-tag-id {
+      font-family: var(--mono);
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--neutral-soft);
+    }
+    .cap-tag-ok {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cap-tag-info {
+      color: var(--info);
+      background: var(--info-soft);
+    }
+    .cap-tag-danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* Application protocol chips */
+    .chip-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .chip-mono {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
 
     /* Warnings */
     .warning {
-      background: var(--warn-soft);
-      border: 1px solid rgba(224, 177, 92, .3);
-      border-left: 3px solid var(--warn);
+      background: linear-gradient(180deg, var(--danger-soft), var(--surface) 60%);
+      border: 1px solid rgba(255, 107, 107, 0.4);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .warning-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .warning-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 1rem 1.2rem;
-      margin-bottom: 1.75rem;
     }
-    .warning h2 { color: var(--warn); margin-bottom: .5rem; }
-    .warning ul { margin: 0; padding-left: 1.1rem; }
-    .warning li { margin-bottom: .25rem; }
-    .warning li:last-child { margin-bottom: 0; }
+    .warning-code {
+      font-family: var(--mono);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .warning-message {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
 
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding-top: 1rem;
-      color: var(--muted);
-      font-size: .85rem;
-    }
-    footer p { margin: 0 0 .4rem; }
-
-    @media (max-width: 56rem) {
-      .kv-row { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 30rem) {
-      .page { width: calc(100% - 1.5rem); }
-      .masthead { padding-top: 1.5rem; }
+    @media (max-width: 640px) {
+      .app-header-inner, .app-main { padding-left: 16px; padding-right: 16px; }
+      .result-grid { grid-template-columns: 1fr; }
+      .kv { grid-template-columns: 1fr; gap: 4px; }
+      .kv dd { margin-bottom: 6px; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <div>
-        <h1>TLS client capabilities</h1>
-        <p class="meta">Observed at <code>{{ .ObservedAt.Format "2006-01-02 15:04:05 MST" }}</code></p>
-        {{ with .ServerName }}<p class="meta">Requested server name: <code>{{ . }}</code></p>{{ end }}
+  <div class="app">
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div>
+          <h1>TLS client capabilities</h1>
+          <p class="tagline">Observed ClientHello advertisements and negotiated TLS handshake</p>
+        </div>
+        <a class="secondary-button" href="/api/v1/report">View JSON report</a>
       </div>
-      <a class="json-link" href="/api/v1/report">view JSON report &rarr;</a>
     </header>
 
-    <main>
-      {{ with .Negotiated }}
-      <section>
-        <div class="card">
-          <h2>Negotiated handshake</h2>
-          <dl class="kv">
-            <div class="kv-row"><dt>Protocol</dt><dd>{{ .Protocol.Name }} <code>{{ .Protocol.ID }}</code></dd></div>
-            <div class="kv-row"><dt>Cipher suite</dt><dd>{{ .CipherSuite.Name }} <code>{{ .CipherSuite.ID }}</code></dd></div>
-            <div class="kv-row"><dt>Key exchange</dt><dd>{{ .KeyExchange.Name }} <code>{{ .KeyExchange.ID }}</code></dd></div>
-            {{ with .SignatureKeyType }}<div class="kv-row"><dt>Signature key type</dt><dd><code>{{ . }}</code></dd></div>{{ end }}
-          </dl>
+    <main class="app-main">
+      <div class="result-meta">
+        <div class="result-meta-summary">
+          <span>Observed at <code class="mono">{{ .ObservedAt.Format "2006-01-02 15:04:05 MST" }}</code></span>
+          {{ with .ServerName }}<span>Requested server name: <code class="mono">{{ . }}</code></span>{{ end }}
         </div>
+      </div>
+
+      {{ with .Negotiated }}
+      <section class="card">
+        <h2>Negotiated handshake</h2>
+        <dl class="kv">
+          <dt>Protocol</dt>
+          <dd><span>{{ .Protocol.Name }}</span><code class="cap-tag cap-tag-id">{{ .Protocol.ID }}</code></dd>
+          <dt>Cipher suite</dt>
+          <dd><span class="mono">{{ .CipherSuite.Name }}</span><code class="cap-tag cap-tag-id">{{ .CipherSuite.ID }}</code></dd>
+          <dt>Key exchange</dt>
+          <dd><span>{{ .KeyExchange.Name }}</span><code class="cap-tag cap-tag-id">{{ .KeyExchange.ID }}</code></dd>
+          {{ with .SignatureKeyType }}
+          <dt>Signature key type</dt>
+          <dd><span>{{ . }}</span></dd>
+          {{ end }}
+        </dl>
       </section>
       {{ end }}
 
-      <div class="grid">
+      <div class="result-grid">
         {{ template "capabilities" dict "Title" "TLS versions" "Values" .Protocols }}
         {{ template "capabilities" dict "Title" "Cipher suites" "Values" .CipherSuites }}
         {{ template "capabilities" dict "Title" "Supported groups" "Values" .Groups }}
         {{ template "capabilities" dict "Title" "Signature schemes" "Values" .Signatures }}
       </div>
 
-      <section>
-        <div class="card">
-          <h2>Application protocols</h2>
-          {{ if .NextProtocols }}
-          <ul class="plain">{{ range .NextProtocols }}<li><code>{{ . }}</code></li>{{ end }}</ul>
-          {{ else }}<p class="meta" style="margin:0">None advertised.</p>{{ end }}
-        </div>
+      <section class="card">
+        <h2>Application protocols</h2>
+        {{ if .NextProtocols }}
+        <ul class="chip-list">{{ range .NextProtocols }}<li class="chip chip-mono">{{ . }}</li>{{ end }}</ul>
+        {{ else }}<p class="muted">None advertised.</p>{{ end }}
       </section>
 
       {{ with .Warnings }}
       <section class="warning">
         <h2>Warnings</h2>
-        <ul>{{ range . }}<li><strong>{{ .Code }}</strong>: {{ .Message }}</li>{{ end }}</ul>
+        <ul class="warning-list">
+          {{ range . }}
+          <li class="warning-item">
+            <span class="warning-code">{{ .Code }}</span>
+            <span class="warning-message">{{ .Message }}</span>
+          </li>
+          {{ end }}
+        </ul>
       </section>
       {{ end }}
-
-      <footer>
-        <p>These are client advertisements, not proof that every advertised option is operational. <a href="/api/v1/report">View the JSON report.</a></p>
-      </footer>
     </main>
+
+    <footer class="app-footer">
+      <span>These are client advertisements, not proof that every advertised option is operational. <a href="/api/v1/report">View the JSON report.</a></span>
+    </footer>
   </div>
 </body>
 </html>
 
 {{ define "capabilities" }}
 <article class="card">
+  {{ $items := nonGREASE .Values }}
   <h2>{{ .Title }}</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Name</th><th>ID</th><th>Flags</th></tr></thead>
-      <tbody>
-        {{ range .Values }}
-        <tr>
-          <td>{{ .Name }}</td>
-          <td><code>{{ .ID }}</code></td>
-          <td>
-            <div class="badge-wrap">
-              {{ if .GREASE }}<span class="badge">GREASE</span>{{ end }}
-              {{ if .PostQuantum }}<span class="badge accent">post-quantum</span>{{ end }}
-              {{ if .Experimental }}<span class="badge warn">experimental</span>{{ end }}
-              {{ if not .Known }}<span class="badge warn">unknown</span>{{ end }}
-            </div>
-          </td>
-        </tr>
-        {{ end }}
-      </tbody>
-    </table>
-  </div>
+  {{ if $items }}
+  <ul class="cap-list">
+    {{ range $items }}
+    <li class="cap-item">
+      <span class="cap-name">{{ .Name }}</span>
+      <span class="cap-meta">
+        <code class="cap-tag cap-tag-id">{{ .ID }}</code>
+        {{ if .PostQuantum }}<span class="cap-tag cap-tag-ok">post-quantum</span>{{ end }}
+        {{ if .Experimental }}<span class="cap-tag cap-tag-info">experimental</span>{{ end }}
+        {{ if not .Known }}<span class="cap-tag cap-tag-danger">unknown</span>{{ end }}
+      </span>
+    </li>
+    {{ end }}
+  </ul>
+  {{ else }}<p class="muted">None advertised.</p>{{ end }}
 </article>
 {{ end }}
