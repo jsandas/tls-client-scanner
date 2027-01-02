@@ -14,12 +14,39 @@ type Config struct {
 	Address  string
 	CertFile string
 	KeyFile  string
+	// CertDir is a directory of certificate/private-key pairs. It is an
+	// alternative to CertFile and KeyFile; the two modes are mutually
+	// exclusive.
+	CertDir string
 }
 
-// TLSConfig loads the server certificate and applies safe protocol defaults.
+// TLSConfig loads the server certificates and applies safe protocol defaults.
 func (c Config) TLSConfig() (*tls.Config, error) {
+	certificates, err := c.certificates()
+	if err != nil {
+		return nil, err
+	}
+
+	return &tls.Config{
+		MinVersion:   tls.VersionTLS12,
+		Certificates: certificates,
+		NextProtos:   []string{"h2", "http/1.1"},
+	}, nil
+}
+
+// certificates resolves the configured certificate material: every pair found
+// in CertDir, or the single pair named by CertFile and KeyFile.
+func (c Config) certificates() ([]tls.Certificate, error) {
+	if c.CertDir != "" {
+		if c.CertFile != "" || c.KeyFile != "" {
+			return nil, errors.New("-cert-dir cannot be combined with -cert and -key")
+		}
+
+		return certificatesFromDir(c.CertDir)
+	}
+
 	if c.CertFile == "" || c.KeyFile == "" {
-		return nil, errors.New("both certificate and key files are required")
+		return nil, errors.New("no certificates configured: provide -cert-dir or both -cert and -key")
 	}
 
 	if _, err := os.Stat(c.CertFile); err != nil {
@@ -35,9 +62,5 @@ func (c Config) TLSConfig() (*tls.Config, error) {
 		return nil, fmt.Errorf("load TLS key pair: %w", err)
 	}
 
-	return &tls.Config{
-		MinVersion:   tls.VersionTLS12,
-		Certificates: []tls.Certificate{certificate},
-		NextProtos:   []string{"h2", "http/1.1"},
-	}, nil
+	return []tls.Certificate{certificate}, nil
 }

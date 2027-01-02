@@ -5,14 +5,14 @@ all: build
 build:
 	go build -o tls-client-scanner ./cmd/tls-client-scanner
 
-setup: test/cert.pem test/key.pem test/mldsa.pem test/mldsa.key
+setup: test/rsa.pem test/rsa.key test/ecdsa.pem test/ecdsa.key test/mldsa.pem test/mldsa.key
 
 # Only generate the certificates if they are missing.
-test/cert.pem test/key.pem:
+test/rsa.pem test/rsa.key:
 	@mkdir -p test
 	@openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 -noenc \
-		-out test/cert.pem \
-		-keyout test/key.pem \
+		-out test/rsa.pem \
+		-keyout test/rsa.key \
 		-subj "/CN=localhost" \
 		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
@@ -24,17 +24,31 @@ test/mldsa.pem test/mldsa.key:
 		-subj "/CN=localhost" \
 		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
+test/ecdsa.pem test/ecdsa.key:
+	@mkdir -p test
+	@openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -sha256 -days 3650 -noenc \
+		-out test/ecdsa.pem \
+		-keyout test/ecdsa.key \
+		-subj "/CN=localhost" \
+		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
 run: setup build
 	@./tls-client-scanner \
   		-address 127.0.0.1:8443 \
-		-cert test/cert.pem \
-		-key test/key.pem
+		-cert test/rsa.pem \
+		-key test/rsa.key
 
 run_mldsa: setup build
 	@./tls-client-scanner \
   		-address 127.0.0.1:8443 \
 		-cert test/mldsa.pem \
 		-key test/mldsa.key
+
+# Serve every certificate/key pair found in test/ at once.
+run_multi: setup build
+	@./tls-client-scanner \
+  		-address 127.0.0.1:8443 \
+		-cert-dir test
 
 test: quality test-unit
 
