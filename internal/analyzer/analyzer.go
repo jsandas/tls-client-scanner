@@ -1,6 +1,10 @@
 package analyzer
 
 import (
+	"crypto/ecdsa"
+	"crypto/ed25519"
+	"crypto/mldsa"
+	"crypto/rsa"
 	"crypto/tls"
 	"crypto/x509"
 	"fmt"
@@ -115,6 +119,9 @@ func resolvedName(name string, known bool, id uint16) string {
 	if known {
 		return name
 	}
+	if registry.IsGREASE(id) {
+		return "GREASE"
+	}
 
 	return fmt.Sprintf("unknown_0x%04x", id)
 }
@@ -153,15 +160,23 @@ func signatureKeyType(state *tls.ConnectionState) string {
 		return "unknown"
 	}
 
-	switch certificate.PublicKeyAlgorithm {
-	case x509.RSA:
-		return "rsa"
-	case x509.ECDSA:
-		return "ecdsa"
-	case x509.Ed25519:
-		return "ed25519"
-	case x509.MLDSA:
-		return "mldsa"
+	switch key := certificate.PublicKey.(type) {
+	case *rsa.PublicKey:
+		if key.N != nil {
+			return fmt.Sprintf("RSA %d", key.N.BitLen())
+		}
+
+		return "RSA"
+	case *ecdsa.PublicKey:
+		if key.Curve != nil {
+			return fmt.Sprintf("ECDSA %d", key.Curve.Params().BitSize)
+		}
+
+		return "ECDSA"
+	case ed25519.PublicKey:
+		return "Ed25519"
+	case *mldsa.PublicKey:
+		return key.Parameters().String()
 	default:
 		return "unknown"
 	}

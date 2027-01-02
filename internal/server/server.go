@@ -117,6 +117,16 @@ func loadTemplates() (*template.Template, error) {
 
 			return result
 		},
+		"nonGREASE": func(values []report.Capability) []report.Capability {
+			filtered := make([]report.Capability, 0, len(values))
+			for _, value := range values {
+				if !value.GREASE {
+					filtered = append(filtered, value)
+				}
+			}
+
+			return filtered
+		},
 	}).ParseFS(templateFiles, "templates/report.html")
 	if err != nil {
 		return nil, fmt.Errorf("parse report template: %w", err)

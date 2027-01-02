@@ -36,9 +36,11 @@ var groupNames = map[tls.CurveID]Group{
 }
 
 var signatureNames = map[tls.SignatureScheme]string{
+	tls.PKCS1WithSHA1:          "rsa_pkcs1_sha1",
 	tls.PKCS1WithSHA256:        "rsa_pkcs1_sha256",
 	tls.PKCS1WithSHA384:        "rsa_pkcs1_sha384",
 	tls.PKCS1WithSHA512:        "rsa_pkcs1_sha512",
+	tls.ECDSAWithSHA1:          "ecdsa_sha1",
 	tls.ECDSAWithP256AndSHA256: "ecdsa_secp256r1_sha256",
 	tls.ECDSAWithP384AndSHA384: "ecdsa_secp384r1_sha384",
 	tls.ECDSAWithP521AndSHA512: "ecdsa_secp521r1_sha512",
